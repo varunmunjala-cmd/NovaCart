@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="checkout-wrap">
+  <div class="cart-header reveal">
+    <div class="eyebrow">Final Step</div>
+    <h2>Checkout</h2>
+  </div>
+
+  <div class="checkout-summary-card reveal">
+    <h3 class="checkout-subhead">Order Summary</h3>
+    {% for item in cart.items.all %}
+    <div class="checkout-summary-line">
+      <span>{{ item.product.name }} × {{ item.quantity }}</span>
+      <span>₹{{ item.subtotal }}</span>
+    </div>
+    {% endfor %}
+    <div class="checkout-summary-total">
+      <span>Total</span>
+      <span class="cart-total-amount">₹{{ cart.total_price }}</span>
+    </div>
+  </div>
+
+  <form method="post" class="checkout-form reveal">
+    {% csrf_token %}
+    <h3 class="checkout-subhead">Shipping Address</h3>
+    <input type="text" name="full_name" placeholder="Full Name" required class="checkout-input">
+    <input type="text" name="phone_number" placeholder="Phone Number" required class="checkout-input">
+    <input type="text" name="street" placeholder="Street Address" required class="checkout-input">
+    <div class="checkout-row3">
+      <input type="text" name="city" placeholder="City" required class="checkout-input">
+      <input type="text" name="state" placeholder="State" required class="checkout-input">
+      <input type="text" name="pincode" placeholder="Pincode" required class="checkout-input">
+    </div>
+
+    <h3 class="checkout-subhead" style="margin-top:28px;">Payment Method</h3>
+    <label class="checkout-pay-option">
+      <input type="radio" name="payment_method" value="cod" checked>
+      <span class="checkout-pay-label">Cash on Delivery</span>
+    </label>
+    <label class="checkout-pay-option">
+      <input type="radio" name="payment_method" value="upi">
+      <span class="checkout-pay-label">UPI</span>
+    </label>
+    <label class="checkout-pay-option">
+      <input type="radio" name="payment_method" value="card">
+      <span class="checkout-pay-label">Card</span>
+    </label>
+
+    <button type="submit" class="btn checkout-submit-btn">Place Order →</button>
+  </form>
+</section>
+{% endblock %}

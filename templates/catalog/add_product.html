@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="sd-form-wrap">
+  <div class="cart-header reveal">
+    <div class="eyebrow">{% if editing %}Manage Listing{% else %}New Listing{% endif %}</div>
+    <h2>{% if editing %}Edit Product{% else %}Add a New Product{% endif %}</h2>
+  </div>
+
+  {% if editing and product.images.all %}
+  <div class="sd-existing-images reveal">
+    <label class="sd-images-label">Current Images</label>
+    <div class="sd-image-grid">
+      {% for image in product.images.all %}
+      <div class="sd-image-item">
+        <img src="{{ image.image.url }}" alt="">
+        <a href="{% url 'delete_product_image' image.id %}" class="sd-image-delete" onclick="return confirm('Remove this image?');">×</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="checkout-form reveal">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <label class="sd-images-label" style="margin-top:16px;">
+      {% if editing %}Add More Images{% else %}Product Images{% endif %}
+    </label>
+    <input type="file" name="images" multiple accept="image/*" class="sd-file-input">
+    <button type="submit" class="btn checkout-submit-btn">{% if editing %}Save Changes{% else %}List Product{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

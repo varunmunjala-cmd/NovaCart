@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NovaCart — Quality You Trust. Everything You Need.{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">Every Category. One Trusted Marketplace.</div>
+    <h1>Quality You Trust.<br><em>Everything</em> You Need.</h1>
+    <p>From everyday essentials to considered finds — NovaCart brings thousands of independent sellers and trusted brands onto one marketplace.</p>
+    <div class="hero-cta">
+      <a href="#products" class="btn">Start Shopping</a>
+      <a href="#" class="btn btn-outline">Become a Seller</a>
+    </div>
+  </div>
+    <div class="hero-visual">
+  <div class="hero-badge">Curated<br>Daily<br>Picks</div>
+  <div id="heroCanvasWrap" style="width:100%; height:520px; position:relative; cursor:grab;">
+    <canvas id="heroCanvas" style="width:100%; height:100%; display:block;"></canvas>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const wrap = document.getElementById('heroCanvasWrap');
+  const canvas = document.getElementById('heroCanvas');
+  if (!wrap || !canvas || typeof THREE === 'undefined') return;
+
+  let width = wrap.clientWidth, height = wrap.clientHeight;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+  camera.position.set(0, 0, 7);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // ===== Lighting: warm gold key light + soft green ambient, matching brand palette =====
+  const ambient = new THREE.AmbientLight(0x1c2b1f, 1.4);
+  scene.add(ambient);
+
+  const keyLight = new THREE.PointLight(0xd9b676, 2.2, 20);
+  keyLight.position.set(4, 4, 5);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.PointLight(0xb6863f, 1.4, 20);
+  rimLight.position.set(-5, -3, -3);
+  scene.add(rimLight);
+
+  // ===== Main object: faceted gem, gold metallic material =====
+  const gemGeometry = new THREE.IcosahedronGeometry(1.8, 0);
+  const gemMaterial = new THREE.MeshStandardMaterial({
+    color: 0xd9b676,
+    metalness: 0.85,
+    roughness: 0.15,
+    flatShading: true,
+  });
+  const gem = new THREE.Mesh(gemGeometry, gemMaterial);
+  scene.add(gem);
+
+  // Thin wireframe overlay for a faceted "cut gem" look
+  const wireGeometry = new THREE.IcosahedronGeometry(1.82, 0);
+  const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xf6f2e7, wireframe: true, transparent: true, opacity: 0.15 });
+  const wireMesh = new THREE.Mesh(wireGeometry, wireMaterial);
+  scene.add(wireMesh);
+
+  // ===== Floating ring (like an orbit halo), thin gold torus =====
+  const ringGeometry = new THREE.TorusGeometry(2.6, 0.02, 16, 100);
+  const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xb6863f, transparent: true, opacity: 0.5 });
+  const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+  ring.rotation.x = Math.PI / 2.3;
+  scene.add(ring);
+
+  // ===== Ambient particles (small dots drifting behind the gem) =====
+  const particleCount = 60;
+  const particleGeometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 12;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 12 - 3;
+  }
+  particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particleMaterial = new THREE.PointsMaterial({ color: 0xd9b676, size: 0.035, transparent: true, opacity: 0.6 });
+  const particles = new THREE.Points(particleGeometry, particleMaterial);
+  scene.add(particles);
+
+  // ===== Mouse-driven subtle parallax tilt =====
+  let targetRotX = 0, targetRotY = 0;
+  wrap.addEventListener('mousemove', (e) => {
+    const rect = wrap.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    targetRotY = x * 0.6;
+    targetRotX = y * 0.4;
+  });
+  wrap.addEventListener('mouseleave', () => { targetRotX = 0; targetRotY = 0; });
+
+  // ===== Animation loop =====
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.008;
+
+    gem.rotation.y += 0.006;
+    gem.rotation.x = Math.sin(t * 0.6) * 0.15;
+    wireMesh.rotation.copy(gem.rotation);
+
+    gem.rotation.y += (targetRotY - gem.rotation.y) * 0;
+    scene.rotation.y += (targetRotY * 0.3 - scene.rotation.y) * 0.04;
+    scene.rotation.x += (targetRotX * 0.3 - scene.rotation.x) * 0.04;
+
+    gem.position.y = Math.sin(t) * 0.15;
+    wireMesh.position.y = gem.position.y;
+
+    ring.rotation.z += 0.002;
+    particles.rotation.y += 0.0006;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // ===== Responsive resize =====
+  window.addEventListener('resize', () => {
+    width = wrap.clientWidth;
+    height = wrap.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  });
+})();
+</script>
+</section>
+
+<!-- CATEGORY MEDALLIONS -->
+<section class="categories reveal">
+  <div class="section-label">
+    <div>
+      <div class="eyebrow">Browse</div>
+      <h2>Shop by Category</h2>
+    </div>
+  </div>
+  <div class="medallion-row">
+    {% for category in categories %}
+      <a href="{% url 'category_detail' category.slug %}" class="medallion reveal" style="transition-delay: {{ forloop.counter0|add:0 }}00ms;">
+    <div class="coin" data-icon="🛍️">🛍️</div>
+    <span>{{ category.name }}</span>
+    </a>
+    <p style="color:var(--cream-2);">No categories added yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- TRUST STRIP -->
+<section class="trust reveal">
+  <div class="trust-item"><div class="ic">✓</div><div><h4>Verified Sellers</h4><p>Every seller reviewed before listing goes live.</p></div></div>
+  <div class="trust-item"><div class="ic">↺</div><div><h4>7-Day Returns</h4><p>Simple, no-questions return window.</p></div></div>
+  <div class="trust-item"><div class="ic">⚡</div><div><h4>Fast Dispatch</h4><p>Most orders ship within 24 hours.</p></div></div>
+  <div class="trust-item"><div class="ic">🔒</div><div><h4>Secure Payments</h4><p>Encrypted checkout, every order.</p></div></div>
+</section>
+
+<!-- PRODUCT GRID -->
+<section class="products reveal" id="products">
+  <div class="section-label">
+    <div>
+      <div class="eyebrow">Just In</div>
+      <h2>New Arrivals</h2>
+    </div>
+  </div>
+  <div class="product-grid">
+    {% for product in products %}
+<div class="product-card">
+  <a href="{% url 'product_detail' product.slug %}" class="product-card-link">
+    <div class="product-thumb">
+      {% if product.images.first %}
+        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+      {% endif %}
+      {% if product.original_price %}<div class="product-tag">Sale</div>{% endif %}
+    </div>
+    <div class="product-info">
+      <div class="cat">{{ product.category.name }}</div>
+      <div class="name">{{ product.name }}</div>
+      <div class="price-row">
+        <span class="price">₹{{ product.price }}</span>
+        {% if product.original_price %}<span class="price-old">₹{{ product.original_price }}</span>{% endif %}
+      </div>
+    </div>
+  </a>
+  {% if user.is_authenticated %}
+  <a href="{% url 'toggle_wishlist' product.id %}" class="wishlist-btn"
+     style="position:absolute; top:10px; right:10px; background:rgba(255,253,248,0.9); border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; z-index:2;">♡</a>
+  {% endif %}
+</div>
+{% empty %}
+<p>No products available.</p>
+{% endfor %}
+  </div>
+</section>
+
+<!-- SELLER BANNER -->
+<section class="reveal">
+  <div class="seller-banner">
+    <div>
+      <div class="eyebrow">For Sellers</div>
+      {% if user.is_authenticated and user.profile.role == 'seller' %}
+        <h2>Manage Your Store</h2>
+        <p>View your products, track orders, and add new listings.</p>
+      {% else %}
+        <h2>Have Something to Sell? Open Your Store on NovaCart.</h2>
+        <p>List your products in minutes and reach shoppers across every category.</p>
+      {% endif %}
+    </div>
+    {% if user.is_authenticated and user.profile.role == 'seller' %}
+      <a href="{% url 'seller_dashboard' %}" class="btn">Go to Dashboard →</a>
+    {% else %}
+      <a href="{% url 'become_seller' %}" class="btn">Start Selling →</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="cart-wrap">
+  <div class="cart-header reveal">
+    <div class="eyebrow">Your Bag</div>
+    <h2>Cart</h2>
+  </div>
+
+  {% for item in cart.items.all %}
+  <div class="cart-line reveal" style="transition-delay: {{ forloop.counter0|add:0 }}00ms;">
+    <div class="cart-line-glow"></div>
+    <div class="cart-line-info">
+      <span class="cart-line-name">{{ item.product.name }}</span>
+      <span class="cart-line-unit">₹{{ item.product.price }} each</span>
+    </div>
+
+    <div class="cart-line-actions">
+      <form action="{% url 'update_quantity' item.id %}" method="post" class="cart-qty-form">
+        {% csrf_token %}
+        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="cart-qty-input">
+        <button type="submit" class="cart-qty-btn">Update</button>
+      </form>
+      <span class="price cart-line-price">₹{{ item.subtotal }}</span>
+      <a href="{% url 'remove_from_cart' item.id %}" class="cart-remove-link">Remove</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="cart-empty reveal">
+    <p>Your cart is empty.</p>
+    <a href="{% url 'shop' %}" class="btn" style="margin-top:16px;">Start Shopping</a>
+  </div>
+  {% endfor %}
+
+  {% if cart.items.all %}
+  <div class="cart-summary-card reveal">
+    <div class="cart-summary-row">
+      <span>Total</span>
+      <span class="cart-total-amount">₹{{ cart.total_price }}</span>
+    </div>
+    <a href="{% url 'checkout' %}" class="btn cart-checkout-btn">Proceed to Checkout →</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:550px; margin:60px auto; padding:0 32px;">
+  <div class="eyebrow" style="margin-bottom:10px;">Step 3 of 4</div>
+  <h2 style="margin-bottom:24px;">{{ item.product.name }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn" style="margin-top:16px;">Next</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:480px; margin:60px auto; padding:0 32px;">
+  <div class="eyebrow" style="margin-bottom:10px;">For Sellers</div>
+  <h2 style="margin-bottom:14px;">Open Your Store on NovaCart</h2>
+  <p style="color:#454a3c; margin-bottom:28px; font-size:14px;">Fill in your store details below. Once submitted, you'll get access to your seller dashboard to start listing products.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn" style="margin-top:10px;">Start Selling</button>
+  </form>
+</section>
+{% endblock %}

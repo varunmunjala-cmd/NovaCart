@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:550px; margin:60px auto; padding:0 32px;">
+  <div class="eyebrow" style="margin-bottom:10px;">Step 4 of 4</div>
+  <h2 style="margin-bottom:24px;">Exchange Details</h2>
+  <p style="font-size:13.5px; color:#6b6f5f; margin-bottom:20px;">Tell us what you'd like changed — size, colour, or another variant.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn" style="margin-top:16px;">Confirm Exchange</button>
+  </form>
+</section>
+{% endblock %}

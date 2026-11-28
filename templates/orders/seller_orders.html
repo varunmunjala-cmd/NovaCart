@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="sd-wrap">
+  <div class="cart-header reveal">
+    <div class="eyebrow">{{ seller.store_name }}</div>
+    <h2>Orders Received</h2>
+  </div>
+
+  <div class="sd-order-list">
+    {% for item in order_items %}
+    <div class="sd-order-card reveal" style="transition-delay: {{ forloop.counter0|add:0 }}00ms;">
+      <div class="sd-order-info">
+        <div class="sd-product-name">{{ item.product.name|default:"Product removed" }}</div>
+        <div class="sd-product-meta">
+          Order #{{ item.order.id }} <span class="sd-dot-sep">·</span> Buyer: {{ item.order.buyer.username }} <span class="sd-dot-sep">·</span> {{ item.order.placed_at|date:"d M Y" }}
+        </div>
+      </div>
+      <div class="sd-order-actions">
+        <span class="sd-order-qty">Qty: {{ item.quantity }}</span>
+        <span class="price sd-product-price">₹{{ item.subtotal }}</span>
+        <form action="{% url 'update_order_status' item.order.id %}" method="post" class="sd-status-form">
+          {% csrf_token %}
+          <select name="status" onchange="this.form.submit()" class="sd-status-select sd-status-{{ item.order.status }}">
+            <option value="placed" {% if item.order.status == 'placed' %}selected{% endif %}>Placed</option>
+            <option value="shipped" {% if item.order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+            <option value="delivered" {% if item.order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+            <option value="cancelled" {% if item.order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+          </select>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <div class="sd-empty reveal">
+      <p>No orders yet for your products.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

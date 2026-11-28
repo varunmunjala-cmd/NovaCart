@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:600px; margin:60px auto; padding:0 32px;">
+  <div class="eyebrow" style="margin-bottom:10px;">Step 2 of 4</div>
+  <h2 style="margin-bottom:24px;">Return Policy</h2>
+
+  <div style="border:1px solid var(--line); padding:26px; margin-bottom:26px;">
+    <div style="display:flex; gap:12px; margin-bottom:18px;">
+      <span style="color:var(--gold);">✓</span>
+      <p style="font-size:14px; color:#454a3c;">Return it in its original condition, free of damage, stains, or cuts.</p>
+    </div>
+    <div style="display:flex; gap:12px; margin-bottom:18px;">
+      <span style="color:var(--gold);">✓</span>
+      <p style="font-size:14px; color:#454a3c;">Return the exact product you ordered, including brand, model, and colour.</p>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <span style="color:var(--gold);">✓</span>
+      <p style="font-size:14px; color:#454a3c;">Return everything that was delivered, including all accessories.</p>
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <label style="display:flex; align-items:center; gap:10px; font-size:13.5px; margin-bottom:20px; cursor:pointer;">
+      <input type="checkbox" name="agree" value="yes" required style="width:auto;">
+      I have read and agree to the return policy above
+    </label>
+    <button type="submit" class="btn">Next</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} — NovaCart{% endblock %}
+{% block content %}
+<section style="padding:60px 0 20px;">
+  <div class="section-label">
+    <div>
+      <div class="eyebrow">Category</div>
+      <h2>{{ category.name }}</h2>
+    </div>
+  </div>
+</section>
+<section class="products">
+  <div class="product-grid">
+    {% for product in products %}
+<div class="product-card">
+  <a href="{% url 'product_detail' product.slug %}" class="product-card-link">
+    <div class="product-thumb">
+      {% if product.images.first %}
+        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+      {% endif %}
+      {% if product.original_price %}<div class="product-tag">Sale</div>{% endif %}
+    </div>
+    <div class="product-info">
+      <div class="cat">{{ product.category.name }}</div>
+      <div class="name">{{ product.name }}</div>
+      <div class="price-row">
+        <span class="price">₹{{ product.price }}</span>
+        {% if product.original_price %}<span class="price-old">₹{{ product.original_price }}</span>{% endif %}
+      </div>
+    </div>
+  </a>
+  {% if user.is_authenticated %}
+  <a href="{% url 'toggle_wishlist' product.id %}" class="wishlist-btn"
+     style="position:absolute; top:10px; right:10px; background:rgba(255,253,248,0.9); border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; z-index:2;">♡</a>
+  {% endif %}
+</div>
+{% empty %}
+<p>No products available.</p>
+{% endfor %}
+  </div>
+</section>
+{% endblock %}

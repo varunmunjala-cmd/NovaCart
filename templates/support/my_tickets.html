@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:800px; margin:60px auto; padding:0 32px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+    <h2>My Support Tickets</h2>
+    <a href="{% url 'raise_ticket' %}" class="btn">+ New Ticket</a>
+  </div>
+
+  {% for ticket in tickets %}
+  <a href="{% url 'ticket_detail' ticket.id %}" style="display:block; border:1px solid var(--line); padding:18px; margin-bottom:12px; text-decoration:none; color:inherit;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-family:'Fraunces',serif; font-size:16px;">{{ ticket.subject }}</div>
+        <div style="font-size:12px; color:#6b6f5f; margin-top:4px;">
+          {{ ticket.get_category_display }} · {{ ticket.created_at|date:"d M Y" }}
+          {% if ticket.created_by_ai %}<span style="color:var(--gold);">· Created by AI Assistant</span>{% endif %}
+        </div>
+      </div>
+      <span class="eyebrow" style="color:{% if ticket.status == 'resolved' %}var(--sage){% else %}var(--oxblood){% endif %};">{{ ticket.get_status_display }}</span>
+    </div>
+  </a>
+  {% empty %}
+  <p style="color:#6b6f5f;">You haven't raised any support tickets.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:650px; margin:60px auto; padding:0 32px;">
+  <div class="eyebrow" style="margin-bottom:10px;">Ticket #{{ ticket.id }} · {{ ticket.user.username }}</div>
+  <h2 style="margin-bottom:24px;">{{ ticket.subject }}</h2>
+
+  <div style="border:1px solid var(--line); padding:18px; margin-bottom:20px;">
+    <p>{{ ticket.description }}</p>
+  </div>
+
+  {% for reply in ticket.replies.all %}
+  <div style="padding:14px 18px; margin-bottom:10px; background:{% if reply.is_staff_reply %}var(--cream-2){% else %}#fffdf8{% endif %}; border:1px solid var(--line);">
+    <div style="font-size:11px; color:var(--sage); margin-bottom:6px;">{% if reply.is_staff_reply %}You (Support){% else %}{{ reply.user.username }}{% endif %} · {{ reply.created_at|date:"d M, h:i A" }}</div>
+    <p style="font-size:14px;">{{ reply.message }}</p>
+  </div>
+  {% endfor %}
+
+  <form method="post" style="margin-top:20px;">
+    {% csrf_token %}
+    <textarea name="message" rows="3" placeholder="Type your reply..." style="width:100%; padding:12px; margin-bottom:14px;"></textarea>
+    <label style="display:block; margin-bottom:8px; font-size:12px;">Update Status</label>
+    <select name="status" style="margin-bottom:14px;">
+     <option value="open" {% if ticket.status == 'open' %}selected{% endif %}>Open</option>
+      <option value="in_progress" {% if ticket.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+      <option value="resolved" {% if ticket.status == 'resolved' %}selected{% endif %}>Resolved</option>
+    </select>
+    <button type="submit" class="btn">Send Reply & Update</button>
+  </form>
+</section>
+{% endblock %}

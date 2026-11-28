@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:550px; margin:100px auto; padding:0 32px; text-align:center;">
+  <div class="eyebrow" style="margin-bottom:14px;">
+    {% if return_request.return_type == 'return' %}Return{% else %}Exchange{% endif %} Requested
+  </div>
+  <h2 style="margin-bottom:20px;">
+    {% if return_request.return_type == 'return' %}
+      We'll Pick It Up Soon
+    {% else %}
+      Your Exchange Is Confirmed
+    {% endif %}
+  </h2>
+  <p style="color:#454a3c; margin-bottom:10px;">
+    {% if return_request.return_type == 'return' %}
+      Our delivery partner will collect the item, and your refund will be processed to your selected bank account within 5–7 business days after pickup.
+    {% else %}
+      A delivery agent will bring your replacement item and collect the original at the same time — no separate trip needed.
+    {% endif %}
+  </p>
+  <p style="font-size:12.5px; color:#9a9a86; margin-bottom:30px;">Request #{{ return_request.id }} · {{ return_request.get_status_display }}</p>
+  <a href="{% url 'my_orders' %}" class="btn">Back to My Orders</a>
+</section>
+{% endblock %}

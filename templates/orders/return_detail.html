@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:600px; margin:60px auto; padding:0 32px;">
+  <div class="eyebrow" style="margin-bottom:10px;">Order #{{ return_request.order_item.order.id }}</div>
+  <h2 style="margin-bottom:6px;">{{ return_request.order_item.product.name }}</h2>
+  <p style="font-size:13px; color:#6b6f5f; margin-bottom:30px;">₹{{ return_request.order_item.price_at_purchase }} × {{ return_request.quantity }} unit(s) being returned</p>
+
+  <div style="border:1px solid var(--line); padding:24px; margin-bottom:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="font-size:17px;">{{ return_request.get_return_type_display }} {{ return_request.get_status_display }}</h3>
+      <span class="eyebrow" style="color:{% if return_request.status == 'cancelled' %}var(--oxblood){% else %}var(--forest){% endif %};">{{ return_request.get_status_display }}</span>
+    </div>
+    <p style="font-size:13.5px; color:#454a3c;">You requested this because: <strong>{{ return_request.get_reason_display }}</strong></p>
+    {% if return_request.return_type == 'exchange' %}
+      <p style="font-size:13.5px; color:#454a3c; margin-top:8px;">Requested change: {{ return_request.exchange_note }}</p>
+    {% endif %}
+    {% if return_request.status == 'cancelled' %}
+      <p style="font-size:13px; color:var(--oxblood); margin-top:10px;">Cancelled — {{ return_request.get_cancel_reason_display }}</p>
+    {% endif %}
+  </div>
+
+  {% if return_request.status != 'cancelled' and return_request.status != 'completed' %}
+    <a href="{% url 'return_cancel' return_request.id %}" class="btn btn-outline">Cancel This Return</a>
+  {% endif %}
+</section>
+{% endblock %}

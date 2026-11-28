@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — NovaCart{% endblock %}
+{% block content %}
+
+<section class="pd-wrap">
+
+  <!-- ===== LEFT: 3D STAGE ===== -->
+  <div class="pd-stage-col">
+    <div class="pd-stage" id="pdStage">
+      <div class="pd-stage-glow"></div>
+      <div class="pd-platform"></div>
+      <div class="pd-shadow" id="pdShadow"></div>
+      <div class="pd-image-mount" id="pdImageMount">
+        {% if product.images.first %}
+          <img id="pdMainImage" src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <div class="pd-noimg">No image available</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if product.images.count > 1 %}
+    <div class="pd-thumbs">
+      {% for image in product.images.all %}
+      <button class="pd-thumb {% if forloop.first %}active{% endif %}" onclick="pdSwapImage('{{ image.image.url }}', this)">
+        <img src="{{ image.image.url }}" alt="">
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ===== RIGHT: FLOATING INFO CARD ===== -->
+  <div class="pd-info-col reveal">
+    <div class="eyebrow">{{ product.category.name }}</div>
+    <h1 class="pd-title">{{ product.name }}</h1>
+
+    <div class="pd-price-card">
+      <div class="price-row">
+        <span class="price pd-price">₹{{ product.price }}</span>
+        {% if product.original_price %}<span class="price-old">₹{{ product.original_price }}</span>{% endif %}
+      </div>
+      {% if product.in_stock %}
+        <div class="pd-stock pd-stock-in"><span class="pd-dot"></span>In Stock — {{ product.stock }} available</div>
+      {% else %}
+        <div class="pd-stock pd-stock-out"><span class="pd-dot"></span>Out of Stock</div>
+      {% endif %}
+    </div>
+
+    <p class="pd-description">{{ product.description }}</p>
+
+    <div class="pd-seller-line">Sold by <strong>{{ product.seller.store_name }}</strong></div>
+
+    {% if product.in_stock %}
+      <a href="{% url 'add_to_cart' product.id %}" class="btn pd-add-btn">Add to Cart</a>
+    {% else %}
+      <button class="btn" disabled style="opacity:0.4; cursor:not-allowed;">Out of Stock</button>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <a href="{% url 'toggle_wishlist' product.id %}" class="pd-wishlist-link">♡ Save to Wishlist</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ===== REVIEWS ===== -->
+<section class="pd-reviews reveal">
+  <h2 style="font-size:22px; margin-bottom:8px;">
+    Reviews {% if product.review_count %}({{ product.review_count }}){% endif %}
+  </h2>
+  {% if product.review_count %}
+    <p class="pd-rating-line">★ {{ product.average_rating }} average rating</p>
+  {% endif %}
+
+  {% for review in reviews %}
+  <div class="pd-review-card">
+    <div class="pd-review-head">
+      <span class="pd-review-user">{{ review.user.username }}</span>
+      <span class="pd-review-stars">{{ review.rating }}★</span>
+    </div>
+    <p class="pd-review-text">{{ review.comment }}</p>
+    <p class="pd-review-date">{{ review.created_at|date:"d M Y" }}</p>
+  </div>
+  {% empty %}
+  <p style="color:#6b6f5f; margin-bottom:20px;">No reviews yet.</p>
+  {% endfor %}
+
+  {% if can_review %}
+  <div class="pd-review-form-card">
+    <h3 style="font-size:16px; margin-bottom:14px;">Write a Review</h3>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn" style="margin-top:10px;">Submit Review</button>
+    </form>
+  </div>
+  {% elif user_has_reviewed %}
+  <p style="margin-top:20px; font-size:13px; color:var(--sage);">You've already reviewed this product.</p>
+  {% elif user.is_authenticated %}
+  <p style="margin-top:20px; font-size:13px; color:#6b6f5f;">Only buyers who purchased this product can leave a review.</p>
+  {% endif %}
+</section>
+
+<script>
+(function(){
+  const stage = document.getElementById('pdStage');
+  const mount = document.getElementById('pdImageMount');
+  const shadow = document.getElementById('pdShadow');
+  if (!stage || !mount) return;
+
+  // Cinematic entrance: scale + fade in on load
+  mount.style.opacity = '0';
+  mount.style.transform = 'scale(0.85) translateY(30px)';
+  requestAnimationFrame(() => {
+    mount.style.transition = 'opacity 1s cubic-bezier(.2,.8,.2,1), transform 1s cubic-bezier(.2,.8,.2,1)';
+    setTimeout(() => {
+      mount.style.opacity = '1';
+      mount.style.transform = 'scale(1) translateY(0)';
+    }, 100);
+  });
+
+  // Mouse-driven tilt + shadow response
+  let targetX = 0, targetY = 0, curX = 0, curY = 0;
+  stage.addEventListener('mousemove', (e) => {
+    const rect = stage.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    targetX = px * 14;
+    targetY = py * -10;
+  });
+  stage.addEventListener('mouseleave', () => { targetX = 0; targetY = 0; });
+
+  function tick(){
+    curX += (targetX - curX) * 0.08;
+    curY += (targetY - curY) * 0.08;
+    mount.style.transform = rotateY(${curX}deg) rotateX(${curY}deg) translateZ(0);
+    if (shadow) shadow.style.transform = translateX(${curX * 1.5}px) scale(${1 - Math.abs(curY)*0.01});
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+function pdSwapImage(url, btn){
+  const img = document.getElementById('pdMainImage');
+  if (!img) return;
+  img.style.opacity = '0';
+  setTimeout(() => {
+    img.src = url;
+    img.style.opacity = '1';
+  }, 200);
+  document.querySelectorAll('.pd-thumb').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+
+{% endblock %}

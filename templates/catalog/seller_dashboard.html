@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="sd-wrap">
+  <div class="sd-header reveal">
+    <div>
+      <div class="eyebrow">Seller Dashboard</div>
+      <h2 class="sd-store-name">{{ seller.store_name }}</h2>
+      <p class="sd-meta">
+        {{ product_count }} product{{ product_count|pluralize }} listed
+        <span class="sd-dot-sep">·</span>
+        {% if seller.is_verified %}
+          <span class="sd-badge sd-badge-verified">Verified Seller</span>
+        {% else %}
+          <span class="sd-badge sd-badge-pending">Pending Verification</span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="sd-header-actions">
+      <a href="{% url 'seller_orders' %}" class="btn btn-outline">View Orders</a>
+      <a href="{% url 'add_product' %}" class="btn">+ Add Product</a>
+    </div>
+  </div>
+
+  <div class="sd-product-list">
+    {% for product in products %}
+    <div class="sd-product-card reveal" style="transition-delay: {{ forloop.counter0|add:0 }}00ms;">
+      <div class="sd-product-thumb">
+        {% if product.images.first %}
+          <img src="{{ product.images.first.image.url }}" alt="">
+        {% else %}
+          <div class="sd-noimg">No image</div>
+        {% endif %}
+      </div>
+      <div class="sd-product-info">
+        <div class="sd-product-name">{{ product.name }}</div>
+        <div class="sd-product-meta">
+          {{ product.category.name }} <span class="sd-dot-sep">·</span> Stock: {{ product.stock }}
+          <span class="sd-status-pill sd-status-{{ product.status }}">{{ product.get_status_display }}</span>
+        </div>
+      </div>
+      <div class="sd-product-actions">
+        <span class="price sd-product-price">₹{{ product.price }}</span>
+        <a href="{% url 'edit_product' product.id %}" class="sd-action-link sd-edit-link">Edit</a>
+        <a href="{% url 'toggle_product_status' product.id %}" class="sd-action-link sd-toggle-link">
+          {% if product.status == 'active' %}Deactivate{% else %}Activate{% endif %}
+        </a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="sd-empty reveal">
+      <p>You haven't listed any products yet.</p>
+      <a href="{% url 'add_product' %}" class="btn" style="margin-top:16px;">List Your First Product</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

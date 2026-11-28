@@ -1,0 +1,23 @@
+# Python cache
+_pycache_/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# PyCharm settings
+.idea/
+
+# Secret environment files
+.env
+.env.*
+!.env.example
+
+# Django generated files
+staticfiles/
+*.log
+
+# Local database
+db.sqlite3

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<section style="max-width:900px; margin:60px auto; padding:0 32px;">
+  <h2 style="margin-bottom:30px;">Support Dashboard</h2>
+  {% for ticket in tickets %}
+  <a href="{% url 'staff_ticket_reply' ticket.id %}" style="display:block; border:1px solid var(--line); padding:16px; margin-bottom:10px; text-decoration:none; color:inherit;">
+    <div style="display:flex; justify-content:space-between;">
+      <div>
+        <span style="font-family:'Fraunces',serif;">{{ ticket.subject }}</span>
+        <span style="font-size:12px; color:#6b6f5f;"> — {{ ticket.user.username }} · {{ ticket.get_category_display }}</span>
+      </div>
+      <span class="eyebrow" style="color:{% if ticket.status == 'resolved' %}var(--sage){% else %}var(--oxblood){% endif %};">{{ ticket.get_status_display }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

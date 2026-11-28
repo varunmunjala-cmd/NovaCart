@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:400px; margin:60px auto; padding:40px; border:1px solid var(--line);">
+  <h2 style="margin-bottom:24px;">Login</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn" style="margin-top:16px;">Login</button>
+  </form>
+  <p style="margin-top:16px; font-size:13px;">New here?<a href="{% url 'signup' %}" style="color:var(--gold); text-decoration:underline;">Create an account</a></p>
+  <p style="margin-top:10px; font-size:13px;"><a href="{% url 'password_reset' %}" style="color:var(--gold); text-decoration:underline;">Forgot your password?</a></p>
+</div>
+{% endblock %}
